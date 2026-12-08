@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoldenLeague FastLight</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100..125,600..900;1,100..125,600..900&family=Red+Hat+Display:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: previa de liga de esports, rápida y con brillo dorado; sin ruido.
+   IDEA: el tablero oficial de la liga relámpago: cupos, tabla y planteles.
+   PICTURE: un rayo dorado dentro de un rombo, y al lado el contador de cupos 10/14 grande.
+   COLOUR and TYPE: los de GoldenLeague: violeta casi negro, oro y violeta; Archivo itálica + Red Hat Display.
+   LAYOUT: portada con rayo y cupos, franja de reglas, tabla de posiciones, grilla de equipos con lugares libres. */
+:root{color-scheme:dark;--void:#07040d;--v2:#120a1f;--v3:#1c1030;--violet:#9b4dff;--gold:#e8b64c;--gold2:#f6d98a;--text:#ece6f5;--muted:#a99cbf;--line:rgba(155,77,255,.28)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:radial-gradient(1100px 600px at 85% -10%,#2a1150 0,transparent 60%),radial-gradient(800px 500px at -10% 40%,#1a0b33 0,transparent 60%),var(--void);color:var(--text);font:16px/1.55 "Red Hat Display",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:1240px;margin:auto;padding:0 max(4vw,16px)}
+h1,h2,h3,.disp{font-family:"Archivo","Red Hat Display",sans-serif;font-style:italic;font-stretch:112%;text-transform:uppercase}
+nav{position:sticky;top:0;z-index:5;background:rgba(7,4,13,.82);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;min-height:56px}
+.brand{font-family:Archivo,sans-serif;font-style:italic;font-weight:900;font-stretch:112%;font-size:18px;color:var(--text);text-decoration:none;margin-right:auto}
+.brand b{color:var(--gold)}
+nav a.l{color:var(--muted);text-decoration:none;font-size:15px;padding:8px 0}
+nav a.l:hover,nav a.l:focus-visible{color:var(--gold2)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;padding:clamp(32px,6vw,80px) 0 clamp(24px,4vw,48px)}
+.kicker{color:var(--gold2);font-weight:700;margin:0 0 8px}
+h1{font-size:clamp(34px,5.4vw,74px);line-height:.98;margin:0;font-weight:900;text-wrap:balance}
+.gd{background:linear-gradient(100deg,var(--gold2),var(--gold) 45%,#b9822a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.zap{color:#7fe8ff;text-shadow:0 0 6px rgba(80,210,255,.9),0 0 18px rgba(40,170,255,.6);animation:zap 2.6s infinite}
+h1 .zap{display:block;text-shadow:0 0 8px rgba(80,210,255,.9),0 0 30px rgba(40,170,255,.6),0 0 60px rgba(40,170,255,.35)}
+h1 .zap::after{content:"";display:inline-block;width:.42em;height:.7em;margin-left:.12em;background:linear-gradient(180deg,#e9fbff,#3cc8ff);clip-path:polygon(60% 0,0 58%,42% 58%,30% 100%,100% 38%,56% 38%);filter:drop-shadow(0 0 8px #3cc8ff)}
+@keyframes zap{0%,100%{opacity:1}3%{opacity:.4}5%{opacity:1}7%{opacity:.6}9%{opacity:1}}
+.lead{color:var(--muted);font-size:17px;max-width:56ch;margin:16px 0 0}
+.emblem{position:relative;aspect-ratio:1;max-width:400px;width:100%;justify-self:center}
+.emblem svg{width:100%;height:100%;display:block}
+.count{position:absolute;left:0;right:0;bottom:4%;text-align:center}
+.count b{font-family:Archivo,sans-serif;font-style:italic;font-weight:900;font-size:clamp(40px,6vw,64px);line-height:1;color:var(--text);text-shadow:0 4px 24px rgba(0,0,0,.8)}
+.count b i{color:var(--muted);font-style:italic;font-size:.55em}
+.count small{display:block;color:var(--gold2);font-size:14px;font-weight:700}
+.bolt{transform-origin:200px 200px;animation:pulse 3.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{filter:drop-shadow(0 0 6px rgba(232,182,76,.35))}50%{filter:drop-shadow(0 0 22px rgba(246,217,138,.85))}}
+.rules{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--line);background:linear-gradient(180deg,var(--v3),var(--v2))}
+.rule{padding:16px 18px;border-left:1px solid var(--line)}
+.rule:first-child{border-left:0}
+.rule small{display:block;color:var(--muted);font-size:13px}
+.rule b{font-size:17px;line-height:1.3;display:block}
+.rule b.g{color:var(--gold2)}
+section{padding:clamp(36px,5vw,64px) 0 0}
+h2{font-size:clamp(26px,3.6vw,38px);line-height:1.05;margin:0 0 6px;font-weight:900}
+h2 em{color:var(--gold);font-style:italic}
+.sub{color:var(--muted);margin:0 0 18px;max-width:70ch}
+.tbl{border:1px solid var(--line);background:var(--v2);overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;color:var(--muted);font-weight:500;text-align:right;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--v3)}
+th:nth-child(-n+2){text-align:left}
+td{padding:10px 14px;border-bottom:1px solid rgba(155,77,255,.14);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td:nth-child(-n+2){text-align:left}
+td.pts{font-weight:700;color:var(--gold2)}
+tr.open td{color:#6e6382}
+tr.z-pass{--z:#4fe08a}tr.z-pass2{--z:#ff9a3c}tr.z-rep{--z:#ff9a3c}tr.z-next{--z:#4d8bff}tr.z-out{--z:#ff5a5f}
+.rk{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 4px;border-radius:6px;background:var(--z);color:#14091f;font-weight:800;font-size:14px}
+.tm{display:inline-flex;align-items:center;gap:10px}
+.crest{width:30px;height:30px;flex:none;display:grid;place-items:center;transform:rotate(45deg);border:2px solid var(--c);background:color-mix(in srgb,var(--c) 18%,var(--void))}
+.crest span{transform:rotate(-45deg);font:italic 900 10px/1 Archivo,sans-serif;color:var(--c);letter-spacing:-.02em}
+.crest.lg{width:46px;height:46px}.crest.lg span{font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:14px;margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;background:var(--z);vertical-align:-1px;margin-right:6px}
+.legend b{color:var(--z)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.tools input{height:44px;width:min(340px,100%);padding:0 14px;font:16px "Red Hat Display",system-ui,sans-serif;color:var(--text);background:var(--v2);border:1px solid var(--line)}
+.tools input::placeholder{color:#6e6382}
+.tools span{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.card{border:1px solid var(--line);background:linear-gradient(180deg,var(--v3),var(--v2));padding:18px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--c)}
+.head{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+h3{margin:0;font-size:19px;line-height:1.1;font-weight:900}
+.meta{color:var(--muted);font-size:14px}
+.num{position:absolute;right:14px;top:10px;font:italic 900 13px Archivo,sans-serif;color:#6e6382}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:6px 0;border-top:1px solid rgba(155,77,255,.12);font-size:15px}
+li .p{font:italic 800 12px Archivo,sans-serif;color:var(--gold)}
+li .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li .r{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px;text-align:right}
+li .cap{color:var(--void);background:var(--gold);font:italic 900 10px/1 Archivo,sans-serif;padding:3px 5px;margin-left:6px;vertical-align:2px}
+.coach{margin-top:10px;font-size:14px;color:var(--muted)}
+.coach b{color:var(--text);font-weight:500}
+.card.free{display:grid;place-items:center;min-height:200px;border-style:dashed;background:transparent;text-align:center;color:#6e6382}
+.card.free::before{display:none}
+.card.free b{display:block;font:italic 900 22px Archivo,sans-serif;color:var(--muted)}
+.none{color:var(--muted);padding:18px 0}
+.dtabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.dtab{min-height:64px;border:1px solid var(--line);background:var(--v2);color:var(--muted);cursor:pointer;font:500 13px "Red Hat Display",sans-serif;padding:6px 4px;line-height:1.15}
+.dtab b{display:block;font:italic 900 24px/1 Archivo,sans-serif;color:var(--text)}
+.dtab[aria-selected=true]{border-color:var(--gold);background:linear-gradient(180deg,#2a1a08,var(--v2));color:var(--gold2)}
+.dtab[aria-selected=true] b{color:var(--gold2)}
+.dtab.today{box-shadow:inset 0 -3px 0 #7fe8ff}
+.dtab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.dayhead{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin:0 0 12px}
+.dayhead h3{font-size:22px}
+.dayhead span{color:var(--muted);font-size:14px}
+.dayhead i{font:italic 800 11px Archivo,sans-serif;color:#07040d;background:#7fe8ff;padding:3px 6px}
+.matches{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:10px}
+.match{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;border:1px solid var(--line);background:linear-gradient(180deg,var(--v3),var(--v2));padding:12px 14px;position:relative}
+.match .t{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;min-width:0}
+.match .t span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.match .t.r{flex-direction:row-reverse;text-align:right}
+.match .mid{text-align:center;font:italic 900 13px Archivo,sans-serif;color:var(--muted)}
+.match .mid small{display:block;font:700 12px "Red Hat Display",sans-serif;color:#7fe8ff;white-space:nowrap}
+.match.open .t{color:#6e6382;font-weight:500}
+.crest.empty{--c:#4a3d62}
+.fxnote{color:#6e6382;font-size:14px;margin-top:12px}
+@media(max-width:600px){.dtabs{gap:4px}.dtab{min-height:56px;font-size:11px;padding:4px 2px}.dtab b{font-size:19px}.matches{grid-template-columns:minmax(0,1fr)}.match{padding:10px}.match .t{font-size:14px;gap:6px}}
+footer{color:#6e6382;font-size:14px;padding:48px 0 40px}
+@media(max-width:1100px){.rules{grid-template-columns:repeat(3,minmax(0,1fr))}.rule:nth-child(4){border-left:0}.rule:nth-child(n+4){border-top:1px solid var(--line)}}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.emblem{max-width:280px;grid-row:2}.rules{grid-template-columns:repeat(2,minmax(0,1fr))}.rule{border-left:0!important;border-top:1px solid var(--line)}.rule:nth-child(-n+2){border-top:0}.rule:nth-child(even){border-left:1px solid var(--line)!important}nav .l{font-size:14px}th,td{padding:9px 8px}}
+@media(prefers-reduced-motion:reduce){.bolt,.zap{animation:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#inicio"><span class="gd">GoldenLeague</span> <span class="zap">FastLight</span></a>
+  <a class="l" href="#tabla">Tabla</a>
+  <a class="l" href="#calendario">Calendario</a>
+  <a class="l" href="#equipos">Equipos</a>
+  <a class="l" href="#formato">Formato</a>
+  <a class="l" href="./index.html">← Volver a GoldenLeague</a>
+</div></nav>
+
+<main class="wrap" id="inicio">
+  <div class="hero">
+    <div>
+      <p class="kicker">Liga Relámpago · 7 al 13 de diciembre</p>
+      <h1><span class="gd">GoldenLeague</span> <span class="zap">FastLight</span></h1>
+      <p class="lead">Una semana, 14 equipos y partidas al mejor de 3. Del 1.º al 3.º entran directo a GoldenLeague y del 4.º al 7.º juegan repechaje. Acá van apareciendo los equipos a medida que se inscriben.</p>
+    </div>
+    <div class="emblem" aria-hidden="true">
+      <svg viewBox="0 0 400 400">
+        <defs>
+          <radialGradient id="glow" cx="50%" cy="45%" r="50%"><stop offset="0" stop-color="#9b4dff" stop-opacity=".55"/><stop offset="1" stop-color="#9b4dff" stop-opacity="0"/></radialGradient>
+          <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe7ad"/><stop offset=".5" stop-color="#e8b64c"/><stop offset="1" stop-color="#a06c1f"/></linearGradient>
+          <linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1450"/><stop offset="1" stop-color="#0d0619"/></linearGradient>
+        </defs>
+        <circle cx="200" cy="180" r="190" fill="url(#glow)"/>
+        <circle cx="200" cy="180" r="150" fill="none" stroke="#e8b64c" stroke-opacity=".25"/>
+        <circle cx="200" cy="180" r="166" fill="none" stroke="#9b4dff" stroke-opacity=".3" stroke-dasharray="2 8"/>
+        <path d="M200 40 340 180 200 320 60 180Z" fill="url(#face)" stroke="url(#gold)" stroke-width="5"/>
+        <path d="M200 62 318 180 200 298 82 180Z" fill="none" stroke="#e8b64c" stroke-opacity=".35"/>
+        <path class="bolt" d="M222 92 150 196h44l-22 92 84-118h-48l26-78Z" fill="url(#gold)" stroke="#fff3cf" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+      <div class="count"><b id="cnt">0<i>/14</i></b><small>equipos inscriptos</small></div>
+    </div>
+  </div>
+
+  <div class="rules" id="formato" role="list">
+    <div class="rule" role="listitem"><small>Equipos</small><b>14</b></div>
+    <div class="rule" role="listitem"><small>Fechas</small><b>7 al 13 dic</b></div>
+    <div class="rule" role="listitem"><small>Partidas</small><b>BO3</b></div>
+    <div class="rule" role="listitem"><small>Puntos</small><b>Victoria 2 · Derrota 1</b></div>
+    <div class="rule" role="listitem"><small>Horario</small><b>Desde 19:00 ARG</b></div>
+    <div class="rule" role="listitem"><small>Premio</small><b class="g">PASS GoldenLeague Top 1-3 · Repechaje 4-7</b></div>
+  </div>
+
+  <section id="tabla">
+    <h2>Tabla de <em>posiciones</em></h2>
+    <p class="sub">Se actualiza con cada resultado. Orden: puntos, series ganadas, enfrentamiento directo y diferencia de games. Victoria 2 pts · derrota 1 pt. G y P son games ganados y perdidos (un W.O. cuenta 2-0).</p>
+    <div class="tbl"><table>
+      <thead><tr><th>#</th><th>Equipo</th><th>PJ</th><th title="Games ganados">G</th><th title="Games perdidos">P</th><th>Pts</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <div class="legend">
+      <span style="--z:#4fe08a"><i></i><b>1.º al 3.º</b> pase directo a GoldenLeague</span>
+      <span style="--z:#ff9a3c"><i></i><b>4.º al 7.º</b> juegan repechaje</span>
+      <span style="--z:#4d8bff"><i></i><b>8.º al 12.º</b> pueden anotarse al siguiente torneo</span>
+      <span style="--z:#ff5a5f"><i></i><b>13.º y 14.º</b> quedan afuera momentáneamente</span>
+    </div>
+  </section>
+
+  <section id="calendario">
+    <h2><em>Calendario</em></h2>
+    <p class="sub">Una fecha por día, del lunes 7 al domingo 13 de diciembre. Todos rotan: cada equipo juega una serie BO3 por día contra un rival distinto.</p>
+    <div class="dtabs" role="tablist" aria-label="Día" id="dtabs"></div>
+    <div id="dayview" role="tabpanel"></div>
+    <p class="fxnote">Fixture propuesto: los lugares libres se completan con los equipos que se sigan inscribiendo. Horarios en hora de Argentina.</p>
+  </section>
+
+  <section id="equipos">
+    <h2>Equipos <em>inscriptos</em></h2>
+    <p class="sub">Titulares, suplentes y coach de cada equipo, con su Riot ID.</p>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Buscar equipo o jugador" aria-label="Buscar equipo o jugador">
+      <span id="found" aria-live="polite"></span>
+    </div>
+    <div class="grid" id="cards"></div>
+  </section>
+
+  <footer>GoldenLeague FastLight · Liga Relámpago · Región LAS</footer>
+</main>
+
+<script>
+{
+const MAX = 14, CUT = 7, POS = ['TOP', 'JG', 'MID', 'ADC', 'SUP'];
+const COLORS = { oro: '#e8b64c', violeta: '#9b4dff', hielo: '#9fe3ff', magenta: '#d43dff', rojo: '#ff5a5f', naranja: '#ff9a3c',
+  verde: '#4fe08a', turquesa: '#2ee6d0', azul: '#4d8bff', rosa: '#ff7ac8', plata: '#d9dce6', bronce: '#cd8a4b' };
+// Equipos inscriptos, en orden de inscripción. w = ganadas, l = perdidas (se cargan cuando empiece la liga).
+const TEAMS = [
+  { team: 'Jugo Cepita', tag: 'JCP', color: 'naranja', coach: 'Fezhii', cap: 0, l: 1, g: [0, 2],
+    p: [['Zherif', 'JCP Zherif #JCP'], ['Chizuru', 'JCP Chizuru #JCP'], ['Bloqq', 'JCP Bloqq #JCP'], ['Mafe99', 'JCP Mafe99 #JCP'], ['Pomi', 'JCP Pomi #JCP']], s: [] },
+  { team: 'UL7RA Team', tag: 'UL7RA', color: 'oro', coach: 'El Macko', cap: 2, l: 1, g: [0, 2],
+    p: [['MCP', 'UL7RA MCP #ULMCP'], ['Instinto', 'UL7RA INSTINTO #GGUYS'], ['Macko', 'UL7RA Macko #UL7RA'], ['EGO', 'UL7RA EGO #505'], ['Manaos', 'UL7RA Manaos #ARG']],
+    s: [['Aunthink', 'Aunthink #LAS']] },
+  { team: 'Apicultores Hive', tag: 'APIH', color: 'oro', coach: 'Gomilo', cap: 4, w: 1, g: [2, 1],
+    p: [['Lolas', 'lolas#ralph'], ['Koyac', 'k0yac#zzz'], ['Frac', '1 l i l i#tft'], ['Tokyo', 'tokyo#nnnnn'], ['Tesla', 'Tesla #API']],
+    s: [['Valen', 'tkbron#zelly'], ['Slayer', 'Slayer#GGG9'], ['SHADOW', 'Ozzy Osbourne#RQyGG']] },
+  { team: 'Zapadores Esports', tag: 'ZE', color: 'verde', coach: 'Dano', cap: 1, w: 1, g: [2, 0],
+    p: [['Golia', 'Oolong salvaje#LAS'], ['Brij', 'brijpunto#bpp'], ['Nimbus', 'NeuraNura#Brem'], ['Tyrøne', 'Tyrøne AKA#4444'], ['Lyzer', 'Lyzer#pyke']],
+    s: [['Franco', 'imfraanco#uru']] },
+  { team: 'Apicultores Esports', tag: 'API', color: 'violeta', coach: 'Moaixd', cap: 4, l: 1, g: [0, 2],
+    p: [['Pala', 'RedPaladin#LAT'], ['Vel', '不过尔尔#Vêโ'], ['Pibe10', 'Pibe10#bla'], ['Obscured', 'ObscuredByClouds#mina'], ['Mino', 'Feverdream#Ramii']],
+    s: [['Before', 'Ëł Ávê dë Hèrmęš #LAS'], ['Tony', 'Tony#a2005'], ['DUTY', 'Duty#嫌いです']] },
+  { team: 'Yami Nøir 999', tag: 'YN9', color: 'rojo', coach: 'Locotero', cap: 1, w: 1, g: [2, 0],
+    p: [['Stefano', 'Dedo con Pus #las'], ['Winter', 'Yunx#KBRON'], ['Baku', 'Invbiej#Las'], ['Kittetsuu', 'Kittetnya#meow'], ['Blade', 'Blade1712#999']],
+    s: [['Spirit', 'Spirt#tomi'], ['Britto', 'Britto#las'], ['Faki', 'DragonAncestral#2026']] },
+  { team: 'High Level Performance', tag: 'HLP', color: 'azul', coach: 'Gen', cap: 2, l: 1, g: [0, 2],
+    p: [['Mono', 'HLP Monito#HLP'], ['Jhoxak', 'Jhoxak#HLP'], ['Kevin', 'HLP Camp Striker#HLP'], ['Javi', 'HLP CnsmdorDTuzi#5665'], ['Roque', 'HLP roquerex#2959']],
+    s: [['Lance', 'Capitán Ricota#OTPGP']] },
+  { team: 'Kestrel Esports', tag: 'KES', color: 'turquesa', coach: 'Bodoque', cap: 1, w: 1, g: [2, 0],
+    p: [['m0vingstylE', 'm0vingstylE#LAS'], ['Sugi', 'Sugi#yoya'], ['IRanko', 'IRanko#BVBV'], ['Bradley Barcola', 'Bradley Barcola#001'], ['ulphurus', 'ulphurus#las']],
+    s: [['klaizok', 'Kick klaizok#KLA'], ['Perzyro', 'Perzyro#KLE']] },
+  { team: 'Raccoon Reapers Academy', tag: 'RRA', color: 'plata', coach: '', cap: 1, l: 1, g: [0, 2],
+    p: [['Deadly Wind', 'RR Deadly Wind #LASKY'], ['ElZetiita', 'RR ElZetiita #Hanna'], ['Consung', 'VAC Consung #cueck'], ['Galvah', 'Z3 Galvah #LAS'], ['Mach3t3liv3', 'Mach3t3liv3 #BLITZ']],
+    s: [['Jota', 'RR Jota #jota'], ['dxlDisox', 'dxlDisox #LAS']] },
+  { team: 'Triple Alianza', tag: 'TA', color: 'bronce', coach: 'Tazlen', cap: 1, w: 1, g: [2, 0],
+    p: [['tronnix', 'Kłαhmυ#JM97'], ['CHADTEO', 'FUMETEO#GIGA'], ['BROCOLI', 'Brøcøli#GPF'], ['dai', '6dai#las'], ['daw', 'Dawbro#6969']],
+    s: [['Gonzalo', 'aetrna#11111']] },
+  { team: 'Triple Falcon', tag: 'TF', color: 'hielo', coach: 'multistx', cap: 1, l: 1, g: [0, 2],
+    p: [['Kryzpo', 'Kryzpo#LAS'], ['synkro', 'vSyknro#yutub'], ['Knut', 'TWTV Knut#Live'], ['Facu', 'Faq#21412'], ['Spam', 'TioSpam#LAS']],
+    s: [['hikamura', 'hyperxtelaviv#pln']] },
+  { team: 'DUSK', tag: 'DUSK', color: 'magenta', coach: 'Alejandro', cap: 3, l: 1, g: [1, 2],
+    p: [['arrozconleche', 'arrozconleche#0908'], ['Dantés', 'eclipse#虹彩7'], ['Fire', 'RNB Fire#CAUSA'], ['Void', 'DK Void#DUSK'], ['afecto femenino', 'afecto femenino#NoDoy']],
+    s: [['Wondy', 'silence suzuka#2001'], ['T103', 'RNB T103#abbys']] },
+  { team: 'Yugo Esports', tag: 'YUG', color: 'turquesa', coach: 'Luvo', cap: -1, w: 1, g: [2, 0],
+    p: [['Yug koala', 'Yug koala#yug'], ['fransanz', 'fransanz#sanz'], ['Ignis', 'Ignis#AKSHN'], ['Abrilsita uwu', 'Abrilsita uwu#abril'], ['Hao', 'Hao#val']],
+    s: [['zaяko', 'zaяko#137'], ['Dragon Eyes', 'Dragon Eyes#DRG']] },
+  { team: 'Noctya', tag: 'NYA', color: 'violeta', coach: '', cap: 4, w: 1, g: [2, 0],
+    p: [['nicoms', 'Alkahést#217'], ['chonpi', 'chonpi#0000'], ['yeguer', '1yeguer#111'], ['kuro', 'zay#mai'], ['howl', 'nivo3041#las']], s: [['zeras', 'Darkin In Motion#Zeras'], ['ivar', 'twtv ivar jungla#vkngo']] }
+];
+// Series jugadas: [ganador, perdedor], con el tag de cada equipo. Se usan para el desempate por enfrentamiento directo.
+const SERIES = [['APIH', 'DUSK'], ['KES', 'HLP'], ['ZE', 'TF'], ['YN9', 'RRA'], ['TA', 'API'], ['NYA', 'JCP'], ['YUG', 'UL7RA']];
+// Calendario: 7 días (lunes 7 a domingo 13 de diciembre de 2026). El fixture se arma solo con el método de rotación:
+// cada día es una fecha y cada equipo juega una vez por día contra un rival distinto.
+const DAYS = [7, 8, 9, 10, 11, 12, 13].map(d => new Date(2026, 11, d));
+const TIMES = ['19:00', '19:00', '19:00', '19:00', '21:00', '21:00', '21:00'];   // 4 series a las 19 y 3 a las 21
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const col = t => COLORS[t.color] || COLORS.oro;
+const crest = (t, lg) => `<span class="crest${lg ? ' lg' : ''}" style="--c:${col(t)}"><span>${esc(t.tag)}</span></span>`;
+const stats = t => { const w = t.w || 0, l = t.l || 0, [gw, gl] = t.g || [0, 0]; return { pj: w + l, w, l, gw, gl, pts: w * 2 + l }; };
+
+$('cnt').innerHTML = `${TEAMS.length}<i>/${MAX}</i>`;
+
+// tabla, como dice el reglamento: puntos, series ganadas, enfrentamiento directo (si empatan solo dos equipos),
+// diferencia de games y, si sigue igual, orden de inscripción (hasta que se juegue el BO1 de desempate)
+const order = TEAMS.map((t, i) => ({ t, i, s: stats(t) }));
+const won = (a, b) => SERIES.some(([w, l]) => w === a.t.tag && l === b.t.tag);
+const h2h = (a, b) => order.filter(o => o.s.pts === a.s.pts && o.s.w === a.s.w).length !== 2 ? 0 : won(a, b) ? -1 : won(b, a) ? 1 : 0;
+order.sort((a, b) => b.s.pts - a.s.pts || b.s.w - a.s.w || h2h(a, b) || (b.s.gw - b.s.gl) - (a.s.gw - a.s.gl) || a.i - b.i);
+// zonas: 1-3 pase directo, 4-7 repechaje, 8-12 pueden anotarse al siguiente torneo, 13-14 afuera por ahora
+const zone = k => (k < 3 ? 'z-pass' : k < 5 ? 'z-pass2' : k < 7 ? 'z-rep' : k < 12 ? 'z-next' : 'z-out');
+let rows = order.map((o, k) => `<tr class="${zone(k)}"><td><span class="rk">${k + 1}</span></td><td><span class="tm">${crest(o.t)}${esc(o.t.team)}</span></td><td>${o.s.pj}</td><td>${o.s.gw}</td><td>${o.s.gl}</td><td class="pts">${o.s.pts}</td></tr>`).join('');
+for (let k = TEAMS.length; k < MAX; k++) rows += `<tr class="open ${zone(k)}"><td><span class="rk">${k + 1}</span></td><td>Lugar libre</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>`;
+$('rows').innerHTML = rows;
+
+const player = (pos, [n, r], isCap) => n && n !== '-' ? `<li><span class="p">${pos}</span><span class="n">${esc(n)}${isCap ? '<span class="cap">CAP</span>' : ''}</span><span class="r" title="${esc(r)}">${esc(r)}</span></li>` : '';
+const card = (t, i) => `<article class="card" style="--c:${col(t)}"><span class="num">#${i + 1}</span>
+  <div class="head">${crest(t, true)}<div><h3>${esc(t.team)}</h3><div class="meta">${esc(t.tag)} · LAS</div></div></div>
+  <ul>${t.p.map((p, k) => player(POS[k], p, t.cap === k)).join('')}${(t.s || []).map((p, k) => player('SUP' + (k + 1), p, t.cap === 5 + k)).join('')}</ul>
+  <div class="coach">Coach: <b>${esc(t.coach || 'A confirmar')}</b></div></article>`;
+
+function draw() {
+  const q = $('q').value.trim().toLowerCase();
+  const hit = t => !q || [t.team, t.tag, t.coach, ...t.p.flat(), ...(t.s || []).flat()].some(x => String(x || '').toLowerCase().includes(q));
+  const list = TEAMS.map((t, i) => [t, i]).filter(([t]) => hit(t));
+  let html = list.map(([t, i]) => card(t, i)).join('');
+  if (!q) for (let k = TEAMS.length; k < MAX; k++) html += `<div class="card free"><div><b>Lugar ${k + 1}</b>Libre para inscribirse</div></div>`;
+  $('cards').innerHTML = html || '<p class="none">Ningún equipo o jugador coincide con la búsqueda.</p>';
+  $('found').textContent = q ? `${list.length} de ${TEAMS.length} equipos` : `${TEAMS.length} inscriptos · ${MAX - TEAMS.length} lugares libres`;
+}
+// fixture por rotación (método del círculo): el primero queda fijo y el resto gira una posición por fecha
+const slots = [...TEAMS.map(t => ({ t })), ...Array.from({ length: MAX - TEAMS.length }, (_, k) => ({ free: TEAMS.length + k + 1 }))];
+const rounds = DAYS.map((_, r) => {
+  const rest = slots.slice(1), rot = [slots[0], ...rest.slice(rest.length - r), ...rest.slice(0, rest.length - r)];
+  return Array.from({ length: MAX / 2 }, (_, i) => r % 2 ? [rot[MAX - 1 - i], rot[i]] : [rot[i], rot[MAX - 1 - i]]);
+});
+const DOW = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+const now = new Date(), same = d => d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+let sel = Math.max(0, DAYS.findIndex(same));
+const side = (s, r) => s.t
+  ? `<span class="t${r ? ' r' : ''}">${crest(s.t)}<span>${esc(s.t.team)}</span></span>`
+  : `<span class="t${r ? ' r' : ''}"><span class="crest empty"><span>?</span></span><span>Lugar ${s.free}</span></span>`;
+function drawDay() {
+  $('dtabs').innerHTML = DAYS.map((d, i) => `<button class="dtab${same(d) ? ' today' : ''}" role="tab" aria-selected="${i === sel}" data-d="${i}">${DOW[d.getDay()].slice(0, 3)}<b>${d.getDate()}</b>Fecha ${i + 1}</button>`).join('');
+  const d = DAYS[sel];
+  $('dayview').innerHTML = `<div class="dayhead"><h3>${DOW[d.getDay()]} ${d.getDate()} de diciembre</h3><span>Fecha ${sel + 1} de 7 · ${MAX / 2} series BO3</span>${same(d) ? '<i>HOY</i>' : ''}</div>
+    <div class="matches">${rounds[sel].map(([a, b], i) => `<div class="match${a.t && b.t ? '' : ' open'}">${side(a)}<span class="mid">VS<small>${TIMES[i]}</small></span>${side(b, true)}</div>`).join('')}</div>`;
+}
+$('dtabs').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { sel = +b.dataset.d; drawDay(); } });
+$('dtabs').addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { sel = (sel + (e.key === 'ArrowRight' ? 1 : 6)) % 7; drawDay(); $('dtabs').querySelector(`[data-d="${sel}"]`).focus(); } });
+drawDay();
+
+$('q').addEventListener('input', draw);
+draw();
+}
+</script>
+</body>
+</html>
