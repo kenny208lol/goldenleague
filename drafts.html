@@ -368,7 +368,7 @@
         <a href="./index.html" class="logo" aria-label="GoldenLeague inicio">${logoSrc ? `<img class="logo-img" src="${esc(logoSrc)}" alt="" />` : ""}<span>${esc(C.site?.brandA || "Golden")}<b>${esc(C.site?.brandB || "League")}</b></span></a>
         <nav class="links" id="links" aria-label="Principal">${links}</nav>
         <div class="nav-right">
-          ${C.nav?.cta ? `<a href="./index.html${esc(C.nav.cta.href)}" class="btn btn-gold btn-sm">${esc(C.nav.cta.label)}</a>` : ""}
+          ${C.nav?.cta ? `<a href="${esc(String(C.nav.cta.href || "").startsWith("#") ? "./index.html" + C.nav.cta.href : C.nav.cta.href)}" class="btn btn-gold btn-sm">${esc(C.nav.cta.label)}</a>` : ""}
           <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="links">Menú</button>
         </div>
       </div>`;
@@ -431,8 +431,8 @@
     return cfg;
   }
   const linksFor = (cfg, keys) => {
-    const base = location.origin + location.pathname + `?d=${cfg.id}&c=${b64e(JSON.stringify(cfg))}`;
-    return { t1: keys ? `${base}&k=${keys.k1}` : "", t2: keys ? `${base}&k=${keys.k2}` : "", spec: base };
+    const base = location.origin + location.pathname + `?c=${b64e(JSON.stringify(cfg))}`;
+    return { t1: keys ? `${base}&k=${keys.k1}&d=${cfg.id}` : "", t2: keys ? `${base}&k=${keys.k2}&d=${cfg.id}` : "", spec: `${base}&d=${cfg.id}` };
   };
 
   const params = new URLSearchParams(location.search);
@@ -567,13 +567,18 @@
      ========================================================= */
   async function openRoom() {
     let cfg = null;
-    try { cfg = cleanCfg(JSON.parse(b64d(params.get("c") || ""))); } catch {}
-    if (!cfg || cfg.id !== params.get("d")) {
-      $("app").innerHTML = `<div class="wrap loading">Este enlace de draft no es válido. Pedí uno nuevo a quien creó el draft.<br/><br/><a class="btn btn-gold" href="./drafts.html">Crear un draft</a></div>`;
+    // Tolera links que llegan con algo pegado (un punto, un paréntesis, espacios o saltos de línea al copiarlos).
+    const pick = (v, re) => (String(v || "").replace(/\s+/g, "").match(re) || [""])[0];
+    const rawC = pick(params.get("c"), /^[A-Za-z0-9_-]+/), rawD = pick(params.get("d"), /^[a-z0-9]+/);
+    for (let cut = 0; !cfg && cut <= 3 && cut < rawC.length; cut++) {
+      try { cfg = cleanCfg(JSON.parse(b64d(rawC.slice(0, rawC.length - cut)))); } catch {}
+    }
+    if (!cfg || cfg.id !== rawD) {
+      $("app").innerHTML = `<div class="wrap loading">Este enlace de draft no es válido o llegó cortado. Pedile a quien creó el draft que lo copie con el botón “Copiar” y te lo mande completo.<br/><br/><a class="btn btn-gold" href="./drafts.html">Crear un draft</a></div>`;
       return;
     }
     document.title = `${cfg.t1} vs ${cfg.t2} · Drafts GoldenLeague`;
-    const myKey = params.get("k") || "";
+    const myKey = pick(params.get("k"), /^[a-z0-9]+/).slice(0, 16);
     const myHash = myKey ? await sha(myKey) : "";
     const myTeam = myHash === cfg.h1 ? 1 : myHash === cfg.h2 ? 2 : 0;
     const ownKeys = store.get("gl-draft-keys-" + cfg.id, null);
