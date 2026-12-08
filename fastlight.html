@@ -82,10 +82,14 @@ h3{margin:0;font-size:19px;line-height:1.1;font-weight:900}
 .meta{color:var(--muted);font-size:14px}
 .num{position:absolute;right:14px;top:10px;font:italic 900 13px Archivo,sans-serif;color:#6e6382}
 ul{list-style:none;margin:0;padding:0}
-li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:6px 0;border-top:1px solid rgba(155,77,255,.12);font-size:15px}
+li{display:grid;grid-template-columns:44px auto minmax(0,1fr);gap:8px;align-items:baseline;padding:6px 0;border-top:1px solid rgba(155,77,255,.12);font-size:15px}
 li .p{font:italic 800 12px Archivo,sans-serif;color:var(--gold)}
-li .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-li .r{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px;text-align:right}
+li .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
+li .r{color:var(--muted);font-size:13px;display:inline-flex;align-items:center;justify-content:flex-end;gap:5px;min-width:0;justify-self:end;max-width:100%}
+li .r .rid{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li .poro{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;transition:transform .15s,filter .15s}
+li .poro img{width:18px;height:18px;display:block}
+li .poro:hover,li .poro:focus-visible{transform:scale(1.2);filter:drop-shadow(0 0 4px var(--gold))}
 li .cap{color:var(--void);background:var(--gold);font:italic 900 10px/1 Archivo,sans-serif;padding:3px 5px;margin-left:6px;vertical-align:2px}
 .coach{margin-top:10px;font-size:14px;color:var(--muted)}
 .coach b{color:var(--text);font-weight:500}
@@ -275,7 +279,9 @@ let rows = order.map((o, k) => `<tr class="${zone(k)}"><td><span class="rk">${k 
 for (let k = TEAMS.length; k < MAX; k++) rows += `<tr class="open ${zone(k)}"><td><span class="rk">${k + 1}</span></td><td>Lugar libre</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>`;
 $('rows').innerHTML = rows;
 
-const player = (pos, [n, r], isCap) => n && n !== '-' ? `<li><span class="p">${pos}</span><span class="n">${esc(n)}${isCap ? '<span class="cap">CAP</span>' : ''}</span><span class="r" title="${esc(r)}">${esc(r)}</span></li>` : '';
+// Link al Porofessor del Riot ID (Nombre#TAG), servidor LAS.
+const poro = r => { const [name, tag] = String(r).split('#').map(s => s.trim()); return `https://porofessor.gg/es/live/las/${encodeURIComponent(name)}-${encodeURIComponent(tag || 'LAS')}`; };
+const player = (pos, [n, r], isCap) => n && n !== '-' ? `<li><span class="p">${pos}</span><span class="n">${esc(n)}${isCap ? '<span class="cap">CAP</span>' : ''}</span><span class="r"><span class="rid" title="${esc(r)}">${esc(r)}</span>${r && r.includes('#') ? `<a class="poro" href="${esc(poro(r))}" target="_blank" rel="noopener" title="Ver ${esc(r)} en Porofessor" aria-label="Ver ${esc(r)} en Porofessor"><img src="https://cdn2.porofessor.gg/img/favicon_v2.png" alt="" width="18" height="18" loading="lazy"></a>` : ''}</span></li>` : '';
 const card = (t, i) => `<article class="card" style="--c:${col(t)}"><span class="num">#${i + 1}</span>
   <div class="head">${crest(t, true)}<div><h3>${esc(t.team)}</h3><div class="meta">${esc(t.tag)} · LAS</div></div></div>
   <ul>${t.p.map((p, k) => player(POS[k], p, t.cap === k)).join('')}${(t.s || []).map((p, k) => player('SUP' + (k + 1), p, t.cap === 5 + k)).join('')}</ul>
