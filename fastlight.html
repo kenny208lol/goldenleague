@@ -212,7 +212,7 @@ const COLORS = { oro: '#e8b64c', violeta: '#9b4dff', hielo: '#9fe3ff', magenta: 
   verde: '#4fe08a', turquesa: '#2ee6d0', azul: '#4d8bff', rosa: '#ff7ac8', plata: '#d9dce6', bronce: '#cd8a4b' };
 // Equipos inscriptos, en orden de inscripción. w = ganadas, l = perdidas (se cargan cuando empiece la liga).
 const TEAMS = [
-  { team: 'Jugo Cepita', tag: 'JCP', color: 'naranja', coach: 'Fezhii', cap: 0, l: 1, g: [0, 2],
+  { team: 'Jugo Cepita', tag: 'JCP', color: 'naranja', coach: 'Fezhii', cap: 0, l: 2, g: [0, 4],
     p: [['Zherif', 'JCP Zherif #JCP'], ['Chizuru', 'JCP Chizuru #JCP'], ['Bloqq', 'JCP Bloqq #JCP'], ['Mafe99', 'JCP Mafe99 #JCP'], ['Pomi', 'JCP Pomi #JCP']], s: [] },
   { team: 'UL7RA Team', tag: 'UL7RA', color: 'oro', coach: 'El Macko', cap: 2, l: 1, g: [0, 2],
     p: [['MCP', 'UL7RA MCP #ULMCP'], ['Instinto', 'UL7RA INSTINTO #GGUYS'], ['Macko', 'UL7RA Macko #UL7RA'], ['EGO', 'UL7RA EGO #505'], ['Manaos', 'UL7RA Manaos #ARG']],
@@ -244,17 +244,17 @@ const TEAMS = [
   { team: 'Triple Falcon', tag: 'TF', color: 'hielo', coach: 'multistx', cap: 1, l: 1, g: [0, 2],
     p: [['Kryzpo', 'Kryzpo#LAS'], ['synkro', 'vSyknro#yutub'], ['Knut', 'TWTV Knut#Live'], ['Facu', 'Faq#21412'], ['Spam', 'TioSpam#LAS']],
     s: [['hikamura', 'hyperxtelaviv#pln']] },
-  { team: 'DUSK', tag: 'DUSK', color: 'magenta', coach: 'Alejandro', cap: 3, l: 1, g: [1, 2],
+  { team: 'DUSK', tag: 'DUSK', color: 'magenta', coach: 'Alejandro', cap: 3, l: 2, g: [1, 4],
     p: [['arrozconleche', 'arrozconleche#0908'], ['Dantés', 'eclipse#虹彩7'], ['Fire', 'RNB Fire#CAUSA'], ['Void', 'DK Void#DUSK'], ['afecto femenino', 'afecto femenino#NoDoy']],
     s: [['Wondy', 'silence suzuka#2001'], ['T103', 'RNB T103#abbys']] },
-  { team: 'Yugo Esports', tag: 'YUG', color: 'turquesa', coach: 'Luvo', cap: -1, w: 1, g: [2, 0],
+  { team: 'Yugo Esports', tag: 'YUG', color: 'turquesa', coach: 'Luvo', cap: -1, w: 2, g: [4, 0],
     p: [['Yug koala', 'Yug koala#yug'], ['fransanz', 'fransanz#sanz'], ['Ignis', 'Ignis#AKSHN'], ['Abrilsita uwu', 'Abrilsita uwu#abril'], ['Hao', 'Hao#val']],
     s: [['zaяko', 'zaяko#137'], ['Dragon Eyes', 'Dragon Eyes#DRG']] },
-  { team: 'Noctya', tag: 'NYA', color: 'violeta', coach: '', cap: 4, w: 1, g: [2, 0],
+  { team: 'Noctya', tag: 'NYA', color: 'violeta', coach: '', cap: 4, w: 2, g: [4, 0],
     p: [['nicoms', 'Alkahést#217'], ['chonpi', 'chonpi#0000'], ['yeguer', '1yeguer#111'], ['kuro', 'zay#mai'], ['howl', 'nivo3041#las']], s: [['zeras', 'Darkin In Motion#Zeras'], ['ivar', 'twtv ivar jungla#vkngo']] }
 ];
 // Series jugadas: [ganador, perdedor], con el tag de cada equipo. Se usan para el desempate por enfrentamiento directo.
-const SERIES = [['APIH', 'DUSK'], ['KES', 'HLP'], ['ZE', 'TF'], ['YN9', 'RRA'], ['TA', 'API'], ['NYA', 'JCP'], ['YUG', 'UL7RA']];
+const SERIES = [['APIH', 'DUSK'], ['KES', 'HLP'], ['ZE', 'TF'], ['YN9', 'RRA'], ['TA', 'API'], ['NYA', 'JCP'], ['YUG', 'UL7RA'], ['YUG', 'JCP'], ['NYA', 'DUSK']];
 // Calendario: 7 días (lunes 7 a domingo 13 de diciembre de 2026). El fixture se arma solo con el método de rotación:
 // cada día es una fecha y cada equipo juega una vez por día contra un rival distinto.
 const DAYS = [7, 8, 9, 10, 11, 12, 13].map(d => new Date(2026, 11, d));
