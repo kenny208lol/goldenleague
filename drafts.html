@@ -613,7 +613,8 @@
 
     function apply(s, op, team) {
       if (team !== 1 && team !== 2) return false;
-      const g = game(s), T = s.cfg.timer * 1000, at = Number(op.at) || Date.now();
+      // El reloj es siempre el de esta PC: si las horas de las dos PCs no coinciden, usar la del rival cortaría el turno solo
+      const g = game(s), T = s.cfg.timer * 1000, at = Date.now();
       switch (op.type) {
         case "ready":
           if (s.phase !== "lobby") return false;
@@ -674,12 +675,16 @@
       queue = queue.then(async () => {
         if (m.type === "hello" || m.type === "ping") {
           peers[m.from] = { t: m.t, at: Date.now() };
-          if (m.type === "hello" || (Number(m.rev) || 0) < S.rev) setTimeout(() => send("state", { s: S }), 80 + Math.random() * 300);
+          if (m.type === "hello" || (Number(m.rev) || 0) < S.rev) setTimeout(() => send("state", { s: S, left: S.deadline ? S.deadline - Date.now() : 0 }), 80 + Math.random() * 300);
           else if ((Number(m.rev) || 0) > S.rev) send("hello", { t: myTeam, rev: S.rev });
           renderMeta();
         } else if (m.type === "state") {
           const s = m.s;
-          if (validState(s) && s.cfg?.id === cfg.id && s.rev > S.rev) { s.cfg = cfg; S = s; changed(); }
+          if (validState(s) && s.cfg?.id === cfg.id && s.rev > S.rev) {
+            // La hora límite llega medida con el reloj de la otra PC: se rearma con lo que le queda al turno
+            if (s.deadline && Number.isFinite(m.left)) s.deadline = Date.now() + Math.min(m.left, cfg.timer * 1000);
+            s.cfg = cfg; S = s; changed();
+          }
         } else if (m.type === "op" && m.op && typeof m.op === "object") {
           const team = await teamOfKey(m.k);
           if (apply(S, m.op, team)) { S.rev++; changed(); }
@@ -919,6 +924,8 @@
 
     /* ----- Reloj y tiempo agotado ----- */
     let autoKey = "";
+    // Al abrir o recargar, esperar el estado actual del rival antes de fijar turnos vencidos
+    const autoFrom = Date.now() + 3000;
     function tick() {
       const el = $("timer");
       if (!el || S.phase !== "draft" || !S.deadline) return;
@@ -928,7 +935,7 @@
     }
     setInterval(() => {
       tick();
-      if (S.phase !== "draft" || !S.deadline || !myTeam) return;
+      if (S.phase !== "draft" || !S.deadline || !myTeam || Date.now() < autoFrom) return;
       const late = Date.now() - S.deadline, act = actingTeam();
       // Fija el turno el equipo al que le toca; si no está conectado, lo hace el otro equipo 3 s después
       if (!((act === myTeam && late >= 0) || (act !== myTeam && late >= 3000))) return;
