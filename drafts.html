@@ -393,11 +393,25 @@
   /* ===== Campeones (Riot Data Dragon, siempre al día con el parche) ===== */
   const DD = "https://ddragon.leagueoflegends.com";
   let champs = [], champById = {};
-  const CLASSES = [["", "Todos"], ["Fighter", "Luchador"], ["Tank", "Tanque"], ["Mage", "Mago"], ["Assassin", "Asesino"], ["Marksman", "Tirador"], ["Support", "Apoyo"]];
+  const ROLES = [["", "Todos"], ["top", "Top"], ["jg", "JG"], ["mid", "Mid"], ["adc", "ADC"], ["sup", "Sup"]];
+  // Riot no publica el rol de cada campeón: lista armada a mano (ids de Data Dragon)
+  const ROLE_IDS = {
+    top: "Aatrox Akali Ambessa Aurora Camille Cassiopeia Chogath Darius DrMundo Fiora Gangplank Garen Gnar Gragas Gwen Heimerdinger Illaoi Irelia Jax Jayce Kayle Kennen Kled KSante Malphite Mordekaiser MonkeyKing Nasus Olaf Ornn Pantheon Poppy Quinn Renekton Riven Rumble Ryze Sett Shen Singed Sion Skarner Sylas TahmKench Teemo Trundle Tryndamere Urgot Vayne Vladimir Volibear Warwick Yasuo Yone Yorick Zaahen Zac",
+    jg: "Amumu Belveth Brand Briar Diana Ekko Elise Evelynn Fiddlesticks Gragas Graves Gwen Hecarim Ivern JarvanIV Jax Karthus Kayn Khazix Kindred LeeSin Lillia MasterYi MonkeyKing Naafiri Nidalee Nocturne Nunu Olaf Pantheon Poppy Qiyana Rammus RekSai Rengar Sejuani Shaco Shyvana Skarner Sylas Talon Taliyah Trundle Udyr Vi Viego Volibear Warwick XinZhao Zaahen Zac Zed Zyra",
+    mid: "Ahri Akali Akshan Anivia Annie AurelionSol Aurora Azir Cassiopeia Corki Diana Ekko Fizz Galio Hwei Irelia Jayce Kassadin Katarina Leblanc Lissandra Locke Lux Malzahar Mel Naafiri Neeko Orianna Qiyana Ryze Smolder Swain Sylas Syndra Taliyah Talon Tristana TwistedFate Veigar Velkoz Vex Viktor Vladimir Xerath Yasuo Yone Zed Ziggs Zoe",
+    adc: "Aphelios Ashe Caitlyn Corki Draven Ezreal Jhin Jinx Kaisa Kalista KogMaw Lucian MissFortune Nilah Samira Senna Sivir Smolder Tristana Twitch Varus Vayne Xayah Yunara Zeri Ziggs",
+    sup: "Alistar Bard Blitzcrank Brand Braum Elise Janna Karma Leona Lulu Lux Maokai Mel Milio Morgana Nami Nautilus Neeko Pantheon Poppy Pyke Rakan Rell Renata Senna Seraphine Shaco Sona Soraka Swain TahmKench Taric Thresh Velkoz Xerath Yuumi Zilean Zoe Zyra"
+  };
+  // Un campeón nuevo que todavía no esté en la lista se ubica por su clase, así no desaparece del filtro
+  const BY_TAG = { Fighter: "top", Tank: "top", Mage: "mid", Assassin: "mid", Marksman: "adc", Support: "sup" };
+  function rolesOf(id, tags) {
+    const r = Object.keys(ROLE_IDS).filter(k => ROLE_IDS[k].split(" ").includes(id));
+    return r.length ? r : tags.map(t => BY_TAG[t]).filter(Boolean);
+  }
   async function loadChamps() {
     const ver = (await (await fetch(`${DD}/api/versions.json`)).json())[0];
     const data = (await (await fetch(`${DD}/cdn/${ver}/data/es_MX/champion.json`)).json()).data;
-    champs = Object.values(data).map(c => ({ id: c.id, name: c.name, tags: c.tags || [], icon: `${DD}/cdn/${ver}/img/champion/${c.image.full}` }))
+    champs = Object.values(data).map(c => ({ id: c.id, name: c.name, roles: rolesOf(c.id, c.tags || []), icon: `${DD}/cdn/${ver}/img/champion/${c.image.full}` }))
       .sort((a, b) => a.name.localeCompare(b.name, "es"));
     champById = Object.fromEntries(champs.map(c => [c.id, c]));
   }
@@ -673,10 +687,14 @@
       if (!m || typeof m !== "object" || seen.has(m.mid)) return;
       seen.add(m.mid);
       queue = queue.then(async () => {
-        if (m.type === "hello" || m.type === "ping") {
+        if (m.type === "hello" || m.type === "ping" || m.type === "pong") {
           peers[m.from] = { t: m.t, at: Date.now() };
-          if (m.type === "hello" || (Number(m.rev) || 0) < S.rev) setTimeout(() => send("state", { s: S, left: S.deadline ? S.deadline - Date.now() : 0 }), 80 + Math.random() * 300);
-          else if ((Number(m.rev) || 0) > S.rev) send("hello", { t: myTeam, rev: S.rev });
+          // Con la pestaña en segundo plano el navegador frena el reloj: se contesta cada ping para no figurar "Sin conectar"
+          if (m.type === "ping" && document.hidden) beat("pong");
+          const rev = Number(m.rev) || 0;
+          if (m.type === "hello" || rev < S.rev) setTimeout(sendState, 80 + Math.random() * 300);
+          else if (rev > S.rev) beat("hello");
+          else await reconcile(m);
           renderMeta();
         } else if (m.type === "state") {
           const s = m.s;
@@ -691,6 +709,20 @@
         }
       }).catch(() => {});
     }
+    const digest = () => JSON.stringify([S.cur, S.phase, S.games.map(g => [g.blue, g.seq])]);
+    const beat = type => send(type, { t: myTeam, rev: S.rev, k: myKey, g: S.cur, r: !!S.ready[myTeam], d: digest() });
+    const sendState = () => send("state", { s: S, left: S.deadline ? S.deadline - Date.now() : 0 });
+    // Si se pierde un mensaje, las dos PCs pueden quedar con el mismo número de versión y datos distintos
+    async function reconcile(m) {
+      const team = await teamOfKey(m.k);
+      // El "Listo" de cada equipo viaja en cada ping: aunque el aviso original se pierda, llega a los 4 s
+      if (team && team !== myTeam && m.g === S.cur && S.phase === "lobby" && !!m.r !== !!S.ready[team]) {
+        if (apply(S, { type: "ready", v: !!m.r }, team)) { S.rev++; changed(); }
+      } else if (myTeam === 1 && m.d && m.d !== digest()) {
+        // Cualquier otra diferencia: manda la versión del equipo 1
+        S.rev++; changed(); sendState();
+      }
+    }
     if (bc) bc.onmessage = e => receive(e.data);
     const sb = window.supabase && C.backend?.url ? window.supabase.createClient(C.backend.url, C.backend.key) : null;
     if (sb) {
@@ -698,12 +730,13 @@
       channel.on("broadcast", { event: "m" }, ({ payload }) => receive(payload));
       channel.subscribe(status => {
         live = status === "SUBSCRIBED" ? "on" : (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") ? "off" : live;
-        if (live === "on") send("hello", { t: myTeam, rev: S.rev });
+        if (live === "on") beat("hello");
         renderMeta();
       });
     } else live = "off";
-    send("hello", { t: myTeam, rev: S.rev });
-    setInterval(() => send("ping", { t: myTeam, rev: S.rev }), 4000);
+    beat("hello");
+    setInterval(() => beat("ping"), 4000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) beat("hello"); });
     const online = t => t === myTeam || Object.values(peers).some(p => p.t === t && Date.now() - p.at < 10000);
     const watchers = () => Object.values(peers).filter(p => !p.t && Date.now() - p.at < 10000).length + (myTeam ? 0 : 1);
 
@@ -732,7 +765,7 @@
             <div id="pickArea" hidden>
               <div class="tools">
                 <input id="q" type="search" placeholder="Buscar campeón" autocomplete="off" aria-label="Buscar campeón" />
-                <div class="filters" id="filters">${CLASSES.map(([v, n]) => `<button type="button" data-v="${v}" aria-pressed="${v === ""}">${n}</button>`).join("")}</div>
+                <div class="filters" id="filters">${ROLES.map(([v, n]) => `<button type="button" data-v="${v}" aria-pressed="${v === ""}">${n}</button>`).join("")}</div>
               </div>
               <div class="lockbar" id="lockbar"></div>
               <div class="champs" id="champs">${champs.map(c => `<button type="button" class="ch" data-id="${c.id}" title="${esc(c.name)}"><img src="${esc(c.icon)}" alt="" loading="lazy" /><span>${esc(c.name)}</span></button>`).join("")}</div>
@@ -750,7 +783,7 @@
       const q = $("q").value.trim().toLowerCase();
       $("champs").querySelectorAll(".ch").forEach(b => {
         const c = champById[b.dataset.id];
-        b.hidden = (q && !c.name.toLowerCase().includes(q)) || (cls && !c.tags.includes(cls));
+        b.hidden = (q && !c.name.toLowerCase().includes(q)) || (cls && !c.roles.includes(cls));
       });
     };
     $("q").addEventListener("input", filterGrid);
