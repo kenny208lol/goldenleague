@@ -363,6 +363,10 @@
   .standings .pts{font-weight:700;color:var(--gold-2)}
   .standings .w{color:var(--ok)}.standings .l{color:var(--bad)}
   .standings tr.mine td{background:rgba(232,182,76,.08)}
+  .chip-pase{font:italic 900 10px/1 Archivo,sans-serif;color:#14091f;background:linear-gradient(100deg,#fbe7ad,#e8b64c);padding:4px 6px;border-radius:3px}
+  .cd-label{margin:34px 0 0;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--ice)}
+  .cd-label + .countdown{margin-top:14px}
+  .cd-label.done{font-size:20px;font-weight:700;color:var(--gold-2)}
   @media (max-width:480px){.standings th,.standings td{padding:11px 6px}.standings .crest{display:none}}
 
   .links a{white-space:nowrap}
@@ -846,7 +850,7 @@
             <a href="${esc(h.primary.href)}" class="btn btn-gold">${esc(h.primary.label)}</a>
             <a href="${esc(h.secondary.href)}" class="btn btn-ghost">${esc(h.secondary.label)}</a>
           </div>
-          ${h.showCountdown ? `<div class="countdown" role="timer" aria-label="Cuenta atrás">
+          ${h.showCountdown && h.countdownDone && Date.now() >= new Date(h.countdownTo).getTime() ? `<p class="cd-label done">${esc(h.countdownDone)}</p>` : h.showCountdown ? `${h.countdownLabel ? `<p class="cd-label">${esc(h.countdownLabel)}</p>` : ""}<div class="countdown" role="timer" aria-label="${esc(h.countdownLabel || "Cuenta atrás")}">
             <div class="cd"><strong data-cd="d">00</strong><span>Días</span></div>
             <div class="cd"><strong data-cd="h">00</strong><span>Horas</span></div>
             <div class="cd"><strong data-cd="m">00</strong><span>Min</span></div>
@@ -858,10 +862,15 @@
       ${C.stats.length ? `<div class="wrap"><div class="stats" style="--cols:${Math.min(C.stats.length, 4)}">${C.stats.map(s => `<div class="stat"><strong>${esc(s.value)}</strong><span>${esc(s.label)}</span></div>`).join("")}</div></div>` : ""}`;
   }
 
+  const qualified = () => C.league?.qualified || [];
+  const taken = t => {
+    const names = regsFor(t.id).map(id => norm(teams.find(x => x.id === id).name));
+    return (Number(t.filled) || 0) + new Set([...(t.qualified || []).map(q => norm(q.name)), ...names]).size;
+  };
   function tourCTA(t) {
     const u = me(), team = u && teamOf(u.id);
     const registered = regsFor(t.id);
-    const filled = (Number(t.filled) || 0) + registered.length;
+    const filled = taken(t);
     const full = filled >= (Number(t.capacity) || 0);
     const btn = (label, action, cls = "btn-gold", disabled = false) =>
       `<button class="btn ${cls}" ${action ? `data-action="${action}" data-t="${esc(t.id)}"` : ""} ${disabled ? "disabled" : ""}>${esc(label)}</button>`;
@@ -921,7 +930,8 @@
   function standings() {
     const L = C.league, pts = { win: 3, draw: 1, loss: 0, ...L.points };
     const rows = new Map();
-    const row = name => { const k = norm(name); if (!rows.has(k)) rows.set(k, { name, w: 0, d: 0, l: 0 }); return rows.get(k); };
+    const row = name => { const k = norm(name); if (!rows.has(k)) rows.set(k, { name, w: 0, d: 0, l: 0, seed: rows.size }); return rows.get(k); };
+    qualified().forEach(q => row(q.name));
     regsFor(L.id).forEach(id => row(teams.find(t => t.id === id).name));
     [...(L.matches || []), ...results].forEach(m => {
       if (!m.a || !m.b || m.sa == null || m.sb == null) return;
@@ -929,7 +939,7 @@
       if (sa > sb) { a.w++; b.l++; } else if (sa < sb) { b.w++; a.l++; } else { a.d++; b.d++; }
     });
     return [...rows.values()].map(r => ({ ...r, played: r.w + r.d + r.l, points: r.w * pts.win + r.d * pts.draw + r.l * pts.loss }))
-      .sort((a, b) => b.points - a.points || b.w - a.w || a.l - b.l || a.name.localeCompare(b.name));
+      .sort((a, b) => b.points - a.points || b.w - a.w || a.l - b.l || a.seed - b.seed);
   }
   const isAdmin = () => admin && !!me();
   function resultsHTML(table) {
@@ -959,7 +969,7 @@
   }
   function leagueHTML() {
     const L = C.league, S = C.sections.league, u = me(), mine = u && teamOf(u.id);
-    const filled = regsFor(L.id).length, table = standings();
+    const filled = taken(L), table = standings();
     const state = { open: "Inscripción abierta", live: "Liga en curso", soon: "Próximamente", closed: "Inscripción cerrada" }[L.status] || "";
     return `
       <section class="block" id="liga"><div class="wrap">
@@ -969,7 +979,7 @@
         <div class="table-wrap reveal">
           <table class="standings">
             <thead><tr><th>#</th><th class="team-col">Equipo</th><th title="Partidos jugados">PJ</th><th title="Victorias">V</th><th title="Empates">E</th><th title="Derrotas">D</th><th title="Puntos">Pts</th></tr></thead>
-            <tbody>${table.length ? table.map((r, i) => { const t = teamByName(r.name); return `<tr${mine && norm(mine.name) === norm(r.name) ? ' class="mine"' : ""}><td>${i + 1}</td><td class="team-col"><span class="team-cell">${t ? crest(t, "xs") : ""}${esc(r.name)}</span></td><td>${r.played}</td><td class="w">${r.w}</td><td>${r.d}</td><td class="l">${r.l}</td><td class="pts">${r.points}</td></tr>`; }).join("") : `<tr><td colspan="7">${esc(S.emptyText)}</td></tr>`}</tbody>
+            <tbody>${table.length ? table.map((r, i) => { const q = qualified().find(x => norm(x.name) === norm(r.name)), t = teamByName(r.name) || q; return `<tr${mine && norm(mine.name) === norm(r.name) ? ' class="mine"' : ""}><td>${i + 1}</td><td class="team-col"><span class="team-cell">${t ? crest(t, "xs") : ""}${esc(r.name)}${q ? '<span class="chip-pase">PASS</span>' : ""}</span></td><td>${r.played}</td><td class="w">${r.w}</td><td>${r.d}</td><td class="l">${r.l}</td><td class="pts">${r.points}</td></tr>`; }).join("") : `<tr><td colspan="7">${esc(S.emptyText)}</td></tr>`}</tbody>
           </table>
         </div>
         ${resultsHTML(table)}
@@ -1436,11 +1446,13 @@
 
   /* ===== Cuenta atrás y nieve ===== */
   const pad = n => String(Math.max(0, n)).padStart(2, "0");
+  let cdOver = Date.now() >= new Date(C.hero.countdownTo).getTime();
   function tick() {
     const target = new Date(C.hero.countdownTo).getTime();
     const diff = Math.max(0, (isNaN(target) ? 0 : target) - Date.now());
     const vals = { d: Math.floor(diff / 864e5), h: Math.floor(diff / 36e5) % 24, m: Math.floor(diff / 6e4) % 60, s: Math.floor(diff / 1e3) % 60 };
     document.querySelectorAll("[data-cd]").forEach(el => el.textContent = pad(vals[el.dataset.cd]));
+    if (diff === 0 && !cdOver) { cdOver = true; render(false); }
   }
   setInterval(tick, 1000);
   const cv = $("snow"), ctx = cv.getContext("2d");

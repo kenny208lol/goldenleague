@@ -62,14 +62,16 @@ window.GL_CONFIG = {
 
   hero: {
     image: "./img/hero.jpg",
-    eyebrow: "Evento principal · Liga Relámpago · 7 al 13 de diciembre",
+    eyebrow: "Edición 2 · Inscripciones desde el 30 de diciembre",
     titleLine1: "GoldenLeague",
     titleLine2: "FastLight",
     fastlight: true, // GoldenLeague en dorado y FastLight en celeste con rayo
-    lead: "14 equipos, una semana y partidas al mejor de 3. Del 1.º al 3.º se llevan el PASS directo a GoldenLeague y del 4.º al 7.º juegan repechaje. La cuenta atrás marca el arranque: 7 de diciembre, 19:00 ARG.",
+    lead: "Se viene el segundo filtro para GoldenLeague: 14 equipos, series al mejor de 3 y un reglamento más estricto. Del 1.º al 3.º se llevan el PASS directo y del 4.º al 7.º juegan el repechaje. La liga arranca en enero.",
     primary: { label: "Ver Liga FastLight", href: "./fastlight.html" },
     secondary: { label: "Ver la liga", href: "#liga" },
-    countdownTo: "2026-12-07T19:00:00-03:00", // arranque de la Liga FastLight (19:00 ARG)
+    countdownTo: "2026-12-30T00:00:00-03:00", // apertura de inscripciones de la Edición 2 (hora de Argentina)
+    countdownLabel: "Las inscripciones abren en",
+    countdownDone: "¡Inscripciones abiertas!", // reemplaza a la cuenta atrás cuando llega a cero
     showCountdown: true
   },
 
@@ -77,10 +79,10 @@ window.GL_CONFIG = {
 
   sections: {
     tournaments: { show: false, title: "Torneos", accent: "GoldenCups", text: "Desliza para ver todos los torneos. Si ya tienes tu equipo de 5, inscríbelo con un clic." },
-    league: { show: true, title: "Liga", accent: "GoldenLeague", text: "La liga principal de la comunidad. La inscripción se abre muy pronto: los 3 primeros de la Liga FastLight ya tienen su lugar y del 4.º al 7.º lo pelean en el repechaje.", emptyText: "Todavía no hay equipos en la liga." },
+    league: { show: true, title: "Liga", accent: "GoldenLeague", text: "La liga principal de la comunidad. Ya hay 4 equipos con PASS de la primera FastLight: Triple Alianza, Triple Falcon, Apicultores Hive y Kestrel Esports, ganador del repechaje. En la Edición 2 se reparten más lugares.", emptyText: "Todavía no hay equipos en la liga." },
     teams: { show: false, title: "Equipos", accent: "de la liga", text: "Elige tu región, sube el icono de tu equipo e invita a 5 titulares y 2 suplentes." },
     throne: { show: true, title: "Camino al", accent: "trono", text: "Así van las llaves de cada torneo. Los ganadores de cada cruce aparecen en dorado.", tbd: "Por definir", emptyText: "Aún no hay equipos inscritos. La llave se completa a medida que se inscriben." },
-    schedule: { show: true, title: "Calendario", accent: "", text: "Todos los partidos se retransmiten en directo (CET).", emptyText: "El calendario se publica cuando cierre la inscripción y esté el fixture." },
+    schedule: { show: true, title: "Calendario", accent: "", text: "Todos los partidos se retransmiten en directo (hora de Argentina).", emptyText: "El calendario se publica cuando cierre la inscripción y esté el fixture." },
     join: { show: false, eyebrow: "Únete a GoldenLeague", title: "¿Te atreves a entrar en el Vacío?", text: "Crea tu cuenta, invita a tus compañeros y elige tu torneo.", button: "Crear cuenta" }
   },
 
@@ -93,7 +95,14 @@ window.GL_CONFIG = {
   league: {
     id: "liga", name: "Liga GoldenLeague", status: "soon", capacity: 16,
     points: { win: 3, draw: 1, loss: 0 },
-    matches: []
+    matches: [],
+    // Equipos con PASS: ocupan un lugar en la tabla aunque no tengan cuenta en la página
+    qualified: [
+      { name: "Triple Alianza", tag: "TA", color: "#cd8a4b" },
+      { name: "Triple Falcon", tag: "TF", color: "#9fe3ff" },
+      { name: "Apicultores Hive", tag: "APIH", color: "#e8b64c" },
+      { name: "Kestrel Esports", tag: "KES", color: "#2ee6d0" }
+    ]
   },
 
   /*
