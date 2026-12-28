@@ -119,6 +119,10 @@ li .cap{color:var(--void);background:var(--gold);font:italic 900 10px/1 Archivo,
 .crest.empty{--c:#4a3d62}
 .fxnote{color:#6e6382;font-size:14px;margin-top:12px}
 @media(max-width:600px){.dtabs{gap:4px}.dtab{min-height:56px;font-size:11px;padding:4px 2px}.dtab b{font-size:19px}.matches{grid-template-columns:minmax(0,1fr)}.match{padding:10px}.match .t{font-size:14px;gap:6px}}
+.eds{display:flex;flex-wrap:wrap;gap:8px;padding-top:20px}
+.eds a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--v2);color:var(--muted);text-decoration:none;font-weight:700;font-size:15px}
+.eds a:hover{color:var(--gold2)}
+.eds a[aria-current]{border-color:var(--gold);color:var(--gold2);background:linear-gradient(180deg,#2a1a08,var(--v2))}
 footer{color:#6e6382;font-size:14px;padding:48px 0 40px}
 @media(max-width:1100px){.rules{grid-template-columns:repeat(3,minmax(0,1fr))}.rule:nth-child(4){border-left:0}.rule:nth-child(n+4){border-top:1px solid var(--line)}}
 @media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.emblem{max-width:280px;grid-row:2}.rules{grid-template-columns:repeat(2,minmax(0,1fr))}.rule{border-left:0!important;border-top:1px solid var(--line)}.rule:nth-child(-n+2){border-top:0}.rule:nth-child(even){border-left:1px solid var(--line)!important}nav .l{font-size:14px}th,td{padding:9px 8px}}
@@ -136,6 +140,10 @@ footer{color:#6e6382;font-size:14px;padding:48px 0 40px}
 </div></nav>
 
 <main class="wrap" id="inicio">
+  <div class="eds" role="navigation" aria-label="Ediciones de la FastLight">
+    <a href="./fastlight.html" aria-current="page">Primera edición</a>
+    <a href="./fastlight-2.html">Edición 2</a>
+  </div>
   <div class="hero">
     <div>
       <p class="kicker">Liga Relámpago · 7 al 13 de diciembre</p>
