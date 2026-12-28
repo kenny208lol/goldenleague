@@ -177,7 +177,7 @@ footer{color:#6e6382;font-size:14px;padding:48px 0 40px}
       <tbody id="rows"></tbody>
     </table></div>
     <div class="legend">
-      <span style="--z:#4fe08a"><i></i><b>1.º al 3.º</b> pase directo a GoldenLeague</span>
+      <span style="--z:#e8b64c"><i></i><b>1.º al 3.º</b> pase directo a GoldenLeague · <b>Kestrel</b> tiene el pase por ganar el repechaje</span>
       <span style="--z:#ff9a3c"><i></i><b>4.º al 7.º</b> juegan repechaje</span>
       <span style="--z:#4d8bff"><i></i><b>8.º al 12.º</b> pueden anotarse al siguiente torneo</span>
       <span style="--z:#ff5a5f"><i></i><b>13.º y 14.º</b> quedan afuera momentáneamente</span>
@@ -321,6 +321,25 @@ drawDay();
 $('q').addEventListener('input', draw);
 draw();
 }
+</script>
+<style>
+/* PASS GoldenLeague: fila dorada con brillo para quienes ganaron el pase */
+#rows tr.pase{--z:#e8b64c;background:linear-gradient(105deg,rgba(232,182,76,.16) 35%,rgba(255,233,160,.48) 50%,rgba(232,182,76,.16) 65%) 0 0/250% 100%;animation:brillo-pase 2.8s linear infinite}
+#rows tr.pase td{color:#f6d98a;font-weight:700;border-bottom-color:rgba(232,182,76,.45)}
+#rows tr.pase td:first-child{box-shadow:inset 4px 0 0 #e8b64c}
+.chip-pase{font:italic 900 10px/1 Archivo,sans-serif;color:#14091f;background:linear-gradient(100deg,#fbe7ad,#e8b64c);padding:4px 6px;border-radius:3px;animation:pulso-pase 1.6s ease-in-out infinite}
+@keyframes brillo-pase{from{background-position:100% 0}to{background-position:-66% 0}}
+@keyframes pulso-pase{0%,100%{box-shadow:0 0 0 0 rgba(232,182,76,0)}50%{box-shadow:0 0 12px 3px rgba(246,217,138,.75)}}
+@media(prefers-reduced-motion:reduce){#rows tr.pase,.chip-pase{animation:none}}
+</style>
+<script>
+// Tienen el pase: del 1.º al 3.º y el ganador del repechaje
+document.querySelectorAll('#rows tr').forEach(tr => {
+  if (tr.classList.contains('z-pass') || tr.textContent.includes('Kestrel Esports')) {
+    tr.classList.add('pase');
+    tr.querySelector('.tm').insertAdjacentHTML('beforeend', '<span class="chip-pase">PASS</span>');
+  }
+});
 </script>
 </body>
 </html>
